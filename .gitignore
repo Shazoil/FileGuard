@@ -1,0 +1,12 @@
+dist/
+__pycache__/
+*.pyc
+*.json
+*.jsonl
+*.key
+*.html
+*.zip
+*.exe
+
+.qt-env/
+LinkedIn.md
