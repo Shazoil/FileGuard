@@ -310,7 +310,7 @@ class Dashboard(QWidget):
         return False
 
     def about(self):
-        QMessageBox.information(self,"FileGuard 6","Windows file integrity monitoring\nSHA-256 snapshots and authenticated session history.\n\nSeverity indicates priority for review. It cannot establish malware or intent.")
+        QMessageBox.information(self,"CipherVale FileGuard","Windows file integrity monitoring\nSHA-256 snapshots and authenticated session history.\n\nSeverity indicates priority for review. It cannot establish malware or intent.")
 
     def filter_level(self,level):
         self.level.setCurrentIndex(0 if self.level.currentText()==level else self.level.findText(level))

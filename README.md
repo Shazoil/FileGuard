@@ -1,4 +1,4 @@
-# CipherVale FileGuard 6
+# CipherVale FileGuard
 
 A Windows file integrity monitor built with Python and PySide6.
 
@@ -14,10 +14,6 @@ A Windows file integrity monitor built with Python and PySide6.
 
 Install Python 3.15 x64 with Tk, then run Install-Qt.cmd once and Start.cmd to launch. The isolated .qt-env uses PySide6 Essentials. Run the commands below from the source folder.
 
-## Display and compatibility
-
-The Qt 6 frontend draws at native display density. Windows controls the caption with dark mode requested. V3–V5 authenticated baselines still require the original folder path, Windows account and key. Browse to the original folder before verifying. The app starts maximized.
-
 ## Investigate an event
 
 Click a severity total or use the severity menu to filter the table. Filter by change type or search by filename, time, source or reason. The severity totals and ring reflect search and change type across all priorities. Click the ring to clear the severity selection. Home clears all filters. The timeline covers the last 60 UTC minutes of session events and the total includes the entire session, independent of filters. The table shows the latest 1,000 matching events. Double-click a row for full hashes. Stop monitoring to export the complete session, including filtered-out events.
@@ -28,7 +24,7 @@ Click a severity total or use the severity menu to filter the table. Filter by c
 | Medium | Remaining deletions, executable/script changes and other events in a batch of at least 10 |
 | Low | Other additions and edits |
 
-Priority is a review heuristic. A file extension alone cannot identify malware. V3 events without a severity appear as Unrated in exported reports.
+Priority is a review heuristic. A file extension alone cannot identify malware. Events without a severity appear as Unrated in exported reports.
 
 ## 60-second demo
 
@@ -64,10 +60,7 @@ Start from a trusted folder. Keep the original baseline somewhere protected such
 
 This checks regular file contents. It skips links and Windows reparse points, ignores permissions and empty directories, and reports renames as deletion plus addition. Scan quiet folders because the scan is not an atomic snapshot. Investigate unexpected results before creating another baseline.
 
-## Live demo
-Select Start monitoring and open your baseline. Use a writable directory outside the watched tree for the baseline and session logs. In the demo folder, create an empty file named example.ps1. Wait for Added, then delete it. Baseline differences should return to their previous value while Total session events retains both entries. Stop and choose Export HTML with a new filename. Keep the app running while monitoring. No background service is installed.
-
-## How to explain the design
+## How it works
 - fileguard.py streams file contents into SHA-256. A baseline maps each relative path to a digest. Comparing the union of paths detects additions and deletions. Two different digests at the same path mean modification.
 - monitor.py subscribes to Windows directory changes before the initial scan. A signal triggers another recursive scan after a short delay to group writes. A periodic rescan runs after about 30 seconds of quiet. If signals are unavailable the app polls every three seconds. This favors simplicity over speed on large folders.
 - The first comparison is against the selected baseline. Later events compare consecutive scans. The dashboard also compares the latest scan to the original in-memory baseline. Restoring content clears the difference while preserving the history.
@@ -76,14 +69,15 @@ Select Start monitoring and open your baseline. Use a writable directory outside
 - Windows balloon notifications use built-in Windows PowerShell and show counts only. While one helper is active (about six seconds), extra popups are suppressed. Windows notification settings may silence them. The dashboard and log still record observed changes.
 - Store protected copies separately. Rapid changes reversed between scans may be missed. If reading a file fails, the live monitor records the error and retries. The app never automatically deletes or quarantines monitored files.
 
-## V3-compatible trust model and history
-Create a new baseline only after reviewing your files. V1/V2 baselines and logs have no authentication data and cannot be verified in V6. Keep older files separately. V6 will not upgrade or overwrite them.
+## Baseline and log authentication
 
-When creating the first baseline, FileGuard generates a random 32-byte secret. Windows DPAPI protects it under the current user at %LOCALAPPDATA%\CipherVale\FileGuard\v3.key. Keep that file and the original Windows profile. Losing them could make existing baselines and logs unverifiable. The ZIP contains no key.
+FileGuard verifies authenticated baselines against the original folder path. Use the same Windows profile and key when you reopen a baseline. If a baseline is unsigned, review the files before creating a new one under a different name.
+
+FileGuard generates a random 32-byte secret when you create your first baseline. Windows DPAPI protects the key in `%LOCALAPPDATA%\CipherVale\FileGuard`. Keep the key and the original Windows profile. Losing either can prevent verification of existing baselines and logs.
 
 Each baseline carries an HMAC-SHA-256 over canonical JSON. Each session starts with an authenticated header. Every following record uses the previous tag as part of its authenticated input. Verification requires an authenticated closing record. Content edits, reordering and truncation fail verification. JSON whitespace and field order do not affect authentication. Logs and baselines are readable plaintext.
 
-After stopping monitoring, click Search history and select the directory containing FileGuard-*.jsonl. Search by event, filename, folder or UTC date. Multiple terms must all match. Select a row to export its entire session. Excluded sessions lists up to 20 failures including unfinished sessions. Reopen history to refresh. Export verifies again. HTML files themselves have no authentication.
+After stopping monitoring, click Search history and select the directory containing FileGuard-*.jsonl. Search by event, filename, folder or UTC date. Multiple terms must all match. Select a row to export its entire session. Open **Excluded sessions** to review failures, including unfinished sessions. Reopen history to refresh. Export verifies again. HTML files themselves have no authentication.
 
 Demo tamper detection by copying a closed log as FileGuard-test.jsonl and editing an event path in the copy. Reopen history. The copy should appear under Excluded sessions while the original remains searchable.
 

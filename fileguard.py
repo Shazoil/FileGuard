@@ -39,7 +39,7 @@ def load_baseline(root, target):
     if not isinstance(data, dict) or data.get("root") != str(root):
         raise ValueError("Baseline is invalid or belongs to another folder.")
     if "mac" not in data:
-        raise ValueError("Unsigned baseline. Review the folder and create a fresh V3 baseline.")
+        raise ValueError("Unsigned baseline. Review the folder and create a new authenticated baseline.")
     integrity.verify(integrity.get_key(), "baseline-v3", data)
     old = data.get("files")
     if (data.get("algorithm") != "SHA-256" or not isinstance(old, dict)

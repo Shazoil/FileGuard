@@ -28,7 +28,7 @@ def history(parent, initial):
     if not folder:
         return
     win = tk.Toplevel(parent, bg="#0b1220", padx=16, pady=16)
-    win.title("FileGuard 3   /   Authenticated history")
+    win.title("CipherVale FileGuard   /   Authenticated history")
     win.geometry("1100x530")
     from native import tk_title
     win.after(80, lambda:tk_title(win))
